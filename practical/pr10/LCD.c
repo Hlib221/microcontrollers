@@ -1,4 +1,5 @@
 #include "LCD.h"
+#include "font.h"
 
 // Microcontroller and SPI initialization
 void Init_MK(void)
@@ -261,5 +262,61 @@ void lcd_circle(int x0, int y0, int radius,
         }
 
         x++;
+    }
+}
+
+// Display one character
+void lcd_char(unsigned char x, unsigned char y,
+              char symbol, unsigned int color,
+              unsigned int background)
+{
+    unsigned char index = 0;
+    unsigned char i, row, col;
+
+    for (i = 0; font_symbols[i] != '\0'; i++)
+    {
+        if (font_symbols[i] == symbol)
+        {
+            index = i;
+            break;
+        }
+    }
+
+    for (row = 0; row < 8; row++)
+    {
+        for (col = 0; col < 8; col++)
+        {
+            if (font8x8[index][row] & (0x80 >> col))
+            {
+                lcd_pixel(x + col, y + row, color);
+            }
+            else
+            {
+                lcd_pixel(x + col, y + row, background);
+            }
+        }
+    }
+}
+
+// Display text string
+void lcd_string(unsigned char x, unsigned char y,
+                const char *str, unsigned int color,
+                unsigned int background)
+{
+    while (*str != '\0')
+    {
+        if (x > LCD_WIDTH - 8)
+        {
+            x = 0;
+            y += 8;
+        }
+
+        if (y > LCD_HEIGHT - 8)
+            break;
+
+        lcd_char(x, y, *str, color, background);
+
+        x += 8;
+        str++;
     }
 }
